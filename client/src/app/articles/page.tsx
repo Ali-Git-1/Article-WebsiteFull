@@ -1,5 +1,5 @@
 import { articles } from "@/features/articles/data/articles";
-import ArticleCard from "@/features/articles/components/ArticleCard";
+import ArticlesList from "@/features/articles/components/ArticlesList";
 
 export default function ArticlesPage() {
   return (
@@ -18,11 +18,7 @@ export default function ArticlesPage() {
         </p>
       </div>
 
-      <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
-        {articles.map((article) => (
-          <ArticleCard key={article.id} article={article} />
-        ))}
-      </div>
+      <ArticlesList articles={articles} />
     </section>
   );
 }
