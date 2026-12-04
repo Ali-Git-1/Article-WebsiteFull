@@ -1,0 +1,58 @@
+import Link from "next/link";
+import { ArrowLeft, Clock3 } from "lucide-react";
+
+export interface Article {
+  id: number;
+  title: string;
+  description: string;
+  category: string;
+  readTime: number;
+  color: string;
+}
+
+interface ArticleCardProps {
+  article: Article;
+}
+
+const ArticleCard = ({ article }: ArticleCardProps) => {
+  return (
+    <article className="group overflow-hidden rounded-2xl border border-gray-200 bg-white transition duration-300 hover:-translate-y-1 hover:shadow-xl">
+      <div
+        className={`relative flex h-48 items-center justify-center bg-gradient-to-br ${article.color}`}
+      >
+        <span className="text-6xl font-bold text-white/20">
+          {article.category.charAt(0)}
+        </span>
+
+        <span className="absolute right-4 top-4 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-gray-800">
+          {article.category}
+        </span>
+      </div>
+
+      <div className="p-6">
+        <div className="mb-4 flex items-center gap-2 text-xs text-gray-500">
+          <Clock3 size={15} />
+          {article.readTime} دقیقه مطالعه
+        </div>
+
+        <h3 className="mb-3 text-lg font-bold leading-8 text-gray-900 transition group-hover:text-blue-600">
+          {article.title}
+        </h3>
+
+        <p className="mb-6 line-clamp-2 text-sm leading-7 text-gray-500">
+          {article.description}
+        </p>
+
+        <Link
+          href={`/articles/${article.id}`}
+          className="inline-flex items-center gap-2 text-sm font-semibold text-blue-600 transition hover:gap-3"
+        >
+          ادامه مطلب
+          <ArrowLeft size={16} />
+        </Link>
+      </div>
+    </article>
+  );
+};
+
+export default ArticleCard;
