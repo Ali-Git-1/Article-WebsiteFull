@@ -1,14 +1,6 @@
 import Link from "next/link";
-import { ArrowLeft, Clock3 } from "lucide-react";
-
-export interface Article {
-  id: number;
-  title: string;
-  description: string;
-  category: string;
-  readTime: number;
-  color: string;
-}
+import { ArrowLeft, Clock3, CalendarDays } from "lucide-react";
+import type { Article } from "@/types/article";
 
 interface ArticleCardProps {
   article: Article;
@@ -17,9 +9,7 @@ interface ArticleCardProps {
 const ArticleCard = ({ article }: ArticleCardProps) => {
   return (
     <article className="group overflow-hidden rounded-2xl border border-gray-200 bg-white transition duration-300 hover:-translate-y-1 hover:shadow-xl">
-      <div
-        className={`relative flex h-48 items-center justify-center bg-gradient-to-br ${article.color}`}
-      >
+      <div className="relative flex h-48 items-center justify-center bg-gradient-to-br from-blue-500 to-indigo-700">
         <span className="text-6xl font-bold text-white/20">
           {article.category.charAt(0)}
         </span>
@@ -30,9 +20,16 @@ const ArticleCard = ({ article }: ArticleCardProps) => {
       </div>
 
       <div className="p-6">
-        <div className="mb-4 flex items-center gap-2 text-xs text-gray-500">
-          <Clock3 size={15} />
-          {article.readTime} دقیقه مطالعه
+        <div className="mb-4 flex flex-wrap items-center gap-4 text-xs text-gray-500">
+          <span className="flex items-center gap-1">
+            <Clock3 size={15} />
+            {article.readTime} دقیقه مطالعه
+          </span>
+
+          <span className="flex items-center gap-1">
+            <CalendarDays size={15} />
+            {article.createdAt}
+          </span>
         </div>
 
         <h3 className="mb-3 text-lg font-bold leading-8 text-gray-900 transition group-hover:text-blue-600">
