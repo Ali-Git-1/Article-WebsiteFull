@@ -12,6 +12,7 @@ interface ArticlesListProps {
 const ArticlesList = ({ articles }: ArticlesListProps) => {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
+  const [sort, setSort] = useState("newest");
 
   const categories = useMemo(
     () => [...new Set(articles.map((article) => article.category))],
@@ -19,9 +20,9 @@ const ArticlesList = ({ articles }: ArticlesListProps) => {
   );
 
   const filteredArticles = useMemo(() => {
-    return articles.filter((article) => {
-      const searchTerm = search.trim().toLowerCase();
+    const searchTerm = search.trim().toLowerCase();
 
+    const result = articles.filter((article) => {
       const matchesSearch =
         article.title.toLowerCase().includes(searchTerm) ||
         article.description.toLowerCase().includes(searchTerm);
@@ -31,7 +32,28 @@ const ArticlesList = ({ articles }: ArticlesListProps) => {
 
       return matchesSearch && matchesCategory;
     });
-  }, [articles, search, category]);
+
+    return result.sort((a, b) => {
+      switch (sort) {
+        case "oldest":
+          return (
+            new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+          );
+
+        case "most-read":
+          return b.readTime - a.readTime;
+
+        case "least-read":
+          return a.readTime - b.readTime;
+
+        case "newest":
+        default:
+          return (
+            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+          );
+      }
+    });
+  }, [articles, search, category, sort]);
 
   return (
     <>
@@ -43,8 +65,21 @@ const ArticlesList = ({ articles }: ArticlesListProps) => {
         categories={categories}
       />
 
-      <div className="mb-6 text-sm text-gray-500">
-        تعداد مقالات: {filteredArticles.length}
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <p className="text-sm text-gray-500">
+          تعداد مقالات: {filteredArticles.length}
+        </p>
+
+        <select
+          value={sort}
+          onChange={(event) => setSort(event.target.value)}
+          className="rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm text-gray-700 outline-none transition focus:border-blue-500"
+        >
+          <option value="newest">جدیدترین مقالات</option>
+          <option value="oldest">قدیمی‌ترین مقالات</option>
+          <option value="most-read">بیشترین زمان مطالعه</option>
+          <option value="least-read">کمترین زمان مطالعه</option>
+        </select>
       </div>
 
       {filteredArticles.length > 0 ? (
