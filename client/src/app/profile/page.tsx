@@ -1,0 +1,238 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import {
+  User,
+  Mail,
+  CalendarDays,
+  BookOpen,
+  Bookmark,
+  FileText,
+  Settings,
+  LogOut,
+  Edit3,
+  Camera,
+} from "lucide-react";
+
+const savedArticles = [
+  {
+    id: "1",
+    title: "آشنایی با React و نحوه کار آن",
+    category: "برنامه‌نویسی",
+    readTime: 8,
+  },
+  {
+    id: "2",
+    title: "چرا TypeScript برای پروژه‌های بزرگ اهمیت دارد؟",
+    category: "تکنولوژی",
+    readTime: 6,
+  },
+];
+
+export default function ProfilePage() {
+  const [name, setName] = useState("علی رضایی");
+  const [email, setEmail] = useState("ali@example.com");
+  const [isEditing, setIsEditing] = useState(false);
+
+  const handleLogout = () => {
+    alert("این قابلیت در نسخه نمایشی است.");
+  };
+
+  return (
+    <section className="mx-auto max-w-6xl px-4 py-12">
+      <div className="mb-10">
+        <h1 className="text-3xl font-bold text-gray-900">پروفایل کاربری</h1>
+        <p className="mt-2 text-gray-500">
+          مدیریت اطلاعات و فعالیت‌های حساب کاربری
+        </p>
+      </div>
+
+      <div className="grid gap-8 lg:grid-cols-3">
+        {/* Profile Information */}
+        <div className="space-y-6 lg:col-span-1">
+          <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+            <div className="mb-6 flex flex-col items-center text-center">
+              <div className="relative mb-4 flex h-24 w-24 items-center justify-center rounded-full bg-blue-100 text-blue-600">
+                <User size={48} />
+
+                <button
+                  type="button"
+                  aria-label="تغییر تصویر پروفایل"
+                  onClick={() => alert("تغییر تصویر در نسخه نمایشی فعال نیست.")}
+                  className="absolute bottom-0 right-0 rounded-full bg-blue-600 p-2 text-white transition hover:bg-blue-700"
+                >
+                  <Camera size={15} />
+                </button>
+              </div>
+
+              <h2 className="text-xl font-bold text-gray-900">{name}</h2>
+              <p className="mt-1 text-sm text-gray-500">{email}</p>
+
+              <span className="mt-3 rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-green-700">
+                عضو نمونه
+              </span>
+            </div>
+
+            <div className="space-y-4 border-t border-gray-100 pt-5">
+              <div className="flex items-center gap-3 text-sm text-gray-600">
+                <CalendarDays size={18} className="text-gray-400" />
+                عضویت: آذر ۱۴۰۵
+              </div>
+
+              <div className="flex items-center gap-3 text-sm text-gray-600">
+                <Mail size={18} className="text-gray-400" />
+                {email}
+              </div>
+            </div>
+
+            <button
+              onClick={() => setIsEditing(!isEditing)}
+              className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl border border-blue-600 py-3 text-sm font-semibold text-blue-600 transition hover:bg-blue-50"
+            >
+              <Edit3 size={17} />
+              {isEditing ? "بستن ویرایش" : "ویرایش اطلاعات"}
+            </button>
+
+            {isEditing && (
+              <div className="mt-5 space-y-4 border-t border-gray-100 pt-5">
+                <div>
+                  <label className="mb-2 block text-sm font-medium text-gray-700">
+                    نام و نام خانوادگی
+                  </label>
+                  <input
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none focus:border-blue-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-2 block text-sm font-medium text-gray-700">
+                    ایمیل
+                  </label>
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="w-full rounded-xl border border-gray-300 px-4 py-3 text-left outline-none focus:border-blue-500"
+                    dir="ltr"
+                  />
+                </div>
+
+                <button
+                  onClick={() => setIsEditing(false)}
+                  className="w-full rounded-xl bg-blue-600 py-3 text-sm font-semibold text-white transition hover:bg-blue-700"
+                >
+                  ذخیره تغییرات
+                </button>
+              </div>
+            )}
+
+            <button
+              onClick={handleLogout}
+              className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-medium text-red-600 transition hover:bg-red-50"
+            >
+              <LogOut size={17} />
+              خروج از حساب
+            </button>
+          </div>
+        </div>
+
+        {/* Dashboard Content */}
+        <div className="space-y-8 lg:col-span-2">
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+              <FileText className="mb-4 text-blue-600" size={25} />
+              <p className="text-sm text-gray-500">مقالات منتشرشده</p>
+              <p className="mt-2 text-2xl font-bold text-gray-900">۱۲</p>
+            </div>
+
+            <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+              <Bookmark className="mb-4 text-purple-600" size={25} />
+              <p className="text-sm text-gray-500">مقالات ذخیره‌شده</p>
+              <p className="mt-2 text-2xl font-bold text-gray-900">۸</p>
+            </div>
+
+            <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+              <BookOpen className="mb-4 text-green-600" size={25} />
+              <p className="text-sm text-gray-500">مطالعه‌شده</p>
+              <p className="mt-2 text-2xl font-bold text-gray-900">۲۴</p>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+            <div className="mb-6 flex items-center justify-between">
+              <div>
+                <h2 className="text-xl font-bold text-gray-900">
+                  مقالات ذخیره‌شده
+                </h2>
+                <p className="mt-1 text-sm text-gray-500">
+                  مقالاتی که برای مطالعه بعدی انتخاب کرده‌اید
+                </p>
+              </div>
+
+              <Bookmark className="text-blue-600" size={24} />
+            </div>
+
+            <div className="space-y-4">
+              {savedArticles.map((article) => (
+                <div
+                  key={article.id}
+                  className="flex flex-col justify-between gap-4 rounded-xl border border-gray-100 p-4 transition hover:border-blue-200 sm:flex-row sm:items-center"
+                >
+                  <div>
+                    <span className="text-xs font-medium text-blue-600">
+                      {article.category}
+                    </span>
+
+                    <h3 className="mt-2 font-semibold text-gray-900">
+                      {article.title}
+                    </h3>
+
+                    <p className="mt-2 text-xs text-gray-500">
+                      زمان مطالعه: {article.readTime} دقیقه
+                    </p>
+                  </div>
+
+                  <Link
+                    href={`/articles/${article.id}`}
+                    className="shrink-0 rounded-lg bg-blue-50 px-4 py-2 text-center text-sm font-medium text-blue-600 transition hover:bg-blue-600 hover:text-white"
+                  >
+                    مطالعه مقاله
+                  </Link>
+                </div>
+              ))}
+            </div>
+
+            <Link
+              href="/articles"
+              className="mt-6 flex items-center justify-center rounded-xl border border-gray-200 py-3 text-sm font-semibold text-gray-700 transition hover:border-blue-500 hover:text-blue-600"
+            >
+              مشاهده همه مقالات
+            </Link>
+          </div>
+
+          <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+            <div className="flex items-center gap-3">
+              <Settings className="text-gray-500" size={22} />
+              <div>
+                <h2 className="font-bold text-gray-900">تنظیمات حساب</h2>
+                <p className="mt-1 text-sm text-gray-500">
+                  مدیریت تنظیمات و اطلاعات حساب کاربری
+                </p>
+              </div>
+            </div>
+
+            <button
+              onClick={() => alert("تنظیمات حساب در نسخه نمایشی است.")}
+              className="mt-5 w-full rounded-xl bg-gray-100 py-3 text-sm font-semibold text-gray-700 transition hover:bg-gray-200"
+            >
+              مدیریت تنظیمات
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
