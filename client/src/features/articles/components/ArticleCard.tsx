@@ -14,9 +14,12 @@ const ArticleCard = ({ article }: ArticleCardProps) => {
           {article.category.charAt(0)}
         </span>
 
-        <span className="absolute right-4 top-4 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-gray-800">
+        <Link
+          href={`/categories/${encodeURIComponent(article.category)}`}
+          className="absolute right-4 top-4 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-gray-800 transition hover:bg-blue-600 hover:text-white"
+        >
           {article.category}
-        </span>
+        </Link>
       </div>
 
       <div className="p-6">

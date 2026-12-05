@@ -49,7 +49,7 @@ const Footer = () => {
         </div>
 
         <div className="mt-10 border-t border-gray-200 pt-6 text-center text-sm text-gray-500">
-          © {new Date().getFullYear()} Article Website. تمامی حقوق محفوظ است.
+          © 2026 Article Website. تمامی حقوق محفوظ است.
         </div>
       </div>
     </footer>

@@ -1,36 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import ArticleCard, { type Article } from "./ArticleCard";
-
-const articles: Article[] = [
-  {
-    id: 1,
-    title: "آشنایی با React و دنیای توسعه رابط کاربری",
-    description:
-      "با کتابخانه React آشنا شوید و اولین قدم‌های خود را در توسعه برنامه‌های مدرن بردارید.",
-    category: "برنامه‌نویسی",
-    readTime: 8,
-    color: "from-blue-500 to-indigo-700",
-  },
-  {
-    id: 2,
-    title: "چرا TypeScript انتخاب مناسبی برای پروژه‌هاست؟",
-    description:
-      "مزایای استفاده از تایپ‌های ایستا و نقش آن‌ها در توسعه نرم‌افزارهای قابل نگهداری.",
-    category: "تکنولوژی",
-    readTime: 6,
-    color: "from-cyan-500 to-blue-700",
-  },
-  {
-    id: 3,
-    title: "آشنایی با Node.js و توسعه سمت سرور",
-    description:
-      "یاد بگیرید چگونه با Node.js سرویس‌های سمت سرور و APIهای قدرتمند بسازید.",
-    category: "بک‌اند",
-    readTime: 10,
-    color: "from-emerald-500 to-green-700",
-  },
-];
+import ArticleCard from "./ArticleCard";
+import { articles } from "@/features/articles/data/articles";
 
 const FeaturedArticles = () => {
   return (
@@ -60,7 +31,7 @@ const FeaturedArticles = () => {
       </div>
 
       <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
-        {articles.map((article) => (
+        {articles.slice(0, 3).map((article) => (
           <ArticleCard key={article.id} article={article} />
         ))}
       </div>

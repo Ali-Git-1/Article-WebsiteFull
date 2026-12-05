@@ -2,6 +2,12 @@ import { notFound } from "next/navigation";
 import { articles } from "@/features/articles/data/articles";
 import { Clock3 } from "lucide-react";
 
+export function generateStaticParams() {
+  return articles.map((article) => ({
+    id: article.id,
+  }));
+}
+
 interface ArticlePageProps {
   params: Promise<{
     id: string;
