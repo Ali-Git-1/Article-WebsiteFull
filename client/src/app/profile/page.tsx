@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   User,
@@ -31,12 +32,28 @@ const savedArticles = [
 ];
 
 export default function ProfilePage() {
-  const [name, setName] = useState("علی رضایی");
-  const [email, setEmail] = useState("ali@example.com");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
   const [isEditing, setIsEditing] = useState(false);
+  const router = useRouter();
+
+  useEffect(() => {
+    const savedUser = localStorage.getItem("article-website-user");
+
+    if (!savedUser) {
+      router.replace("/login");
+      return;
+    }
+
+    const user = JSON.parse(savedUser);
+    setName(user.name || "");
+    setEmail(user.email || "");
+  }, [router]);
 
   const handleLogout = () => {
-    alert("این قابلیت در نسخه نمایشی است.");
+    localStorage.removeItem("article-website-user");
+    window.dispatchEvent(new Event("auth-change"));
+    router.push("/login");
   };
 
   return (
@@ -121,7 +138,32 @@ export default function ProfilePage() {
                 </div>
 
                 <button
-                  onClick={() => setIsEditing(false)}
+                  onClick={() => {
+                    const savedUser = localStorage.getItem(
+                      "article-website-user",
+                    );
+
+                    if (savedUser) {
+                      const user = JSON.parse(savedUser);
+
+                      const updatedUser = {
+                        ...user,
+                        name: name.trim(),
+                        email: email.trim().toLowerCase(),
+                      };
+
+                      localStorage.setItem(
+                        "article-website-user",
+                        JSON.stringify(updatedUser),
+                      );
+
+                      setName(updatedUser.name);
+                      setEmail(updatedUser.email);
+                      window.dispatchEvent(new Event("auth-change"));
+                    }
+
+                    setIsEditing(false);
+                  }}
                   className="w-full rounded-xl bg-blue-600 py-3 text-sm font-semibold text-white transition hover:bg-blue-700"
                 >
                   ذخیره تغییرات

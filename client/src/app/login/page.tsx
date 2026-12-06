@@ -33,7 +33,7 @@ const LoginPage = () => {
       setError("ایمیل یا رمز عبور اشتباه است.");
       return;
     }
-
+    window.dispatchEvent(new Event("auth-change"));
     router.push("/profile");
   };
 

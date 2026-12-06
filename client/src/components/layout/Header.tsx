@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Search, Menu, BookOpen, X } from "lucide-react";
 import { articles } from "@/features/articles/data/articles";
 
@@ -9,6 +10,33 @@ const Header = () => {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const pathname = usePathname();
+
+  const [currentUser, setCurrentUser] = useState<{
+    name: string;
+    email: string;
+  } | null>(null);
+
+  useEffect(() => {
+    const updateUser = () => {
+      const savedUser = localStorage.getItem("article-website-user");
+
+      if (savedUser) {
+        const user = JSON.parse(savedUser);
+        setCurrentUser(user);
+      } else {
+        setCurrentUser(null);
+      }
+    };
+
+    updateUser();
+
+    window.addEventListener("auth-change", updateUser);
+
+    return () => {
+      window.removeEventListener("auth-change", updateUser);
+    };
+  }, [pathname]);
 
   const searchResults = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -74,12 +102,12 @@ const Header = () => {
           >
             {isSearchOpen ? <X size={21} /> : <Search size={21} />}
           </button>
-
           <Link
-            href="/login"
-            className="hidden rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700 sm:block"
+            onClick={() => setIsMenuOpen(false)}
+            href={currentUser ? "/profile" : "/login"}
+            className="block rounded-lg px-3 py-3 text-sm font-medium text-blue-600 hover:bg-blue-50"
           >
-            ورود / ثبت‌نام
+            {currentUser ? currentUser.name : "ورود / ثبت‌نام"}
           </Link>
 
           <button
@@ -168,11 +196,10 @@ const Header = () => {
             درباره ما
           </Link>
           <Link
-            onClick={() => setIsMenuOpen(false)}
-            href="/login"
-            className="block rounded-lg px-3 py-3 text-sm font-medium text-blue-600 hover:bg-blue-50"
+            href={currentUser ? "/profile" : "/login"}
+            className="hidden rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700 sm:block"
           >
-            ورود / ثبت‌نام
+            {currentUser ? currentUser.name : "ورود / ثبت‌نام"}
           </Link>
         </nav>
       )}
