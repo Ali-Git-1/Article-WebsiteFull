@@ -29,7 +29,7 @@ const RegisterPage = () => {
       return;
     }
 
-    const existingUser = localStorage.getItem("article-website-user");
+    const existingUser = localStorage.getItem("article-website-account");
 
     if (existingUser) {
       const user = JSON.parse(existingUser);
@@ -42,7 +42,10 @@ const RegisterPage = () => {
 
     const newUser = { name, email, password };
 
+    localStorage.setItem("article-website-account", JSON.stringify(newUser));
     localStorage.setItem("article-website-user", JSON.stringify(newUser));
+
+    window.dispatchEvent(new Event("auth-change"));
 
     setSuccess(true);
     event.currentTarget.reset();

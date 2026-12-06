@@ -20,7 +20,7 @@ const LoginPage = () => {
     const email = String(formData.get("email")).trim();
     const password = String(formData.get("password"));
 
-    const savedUser = localStorage.getItem("article-website-user");
+    const savedUser = localStorage.getItem("article-website-account");
 
     if (!savedUser) {
       setError("ابتدا باید در وب‌سایت ثبت‌نام کنید.");
@@ -33,6 +33,8 @@ const LoginPage = () => {
       setError("ایمیل یا رمز عبور اشتباه است.");
       return;
     }
+
+    localStorage.setItem("article-website-user", JSON.stringify(user));
     window.dispatchEvent(new Event("auth-change"));
     router.push("/profile");
   };
