@@ -15,6 +15,8 @@ import {
   Edit3,
   Camera,
   CheckCircle,
+  AlertTriangle,
+  X,
 } from "lucide-react";
 
 const savedArticles = [
@@ -38,6 +40,7 @@ export default function ProfilePage() {
   const [isEditing, setIsEditing] = useState(false);
   const router = useRouter();
   const [notification, setNotification] = useState("");
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
   useEffect(() => {
     if (!notification) return;
@@ -74,6 +77,57 @@ export default function ProfilePage() {
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-12">
+      {showLogoutConfirm && (
+        <div
+          className="fixed inset-0 z-[200] flex items-center justify-center bg-black/40 backdrop-blur-sm animate-in fade-in duration-200 px-4"
+          onClick={() => setShowLogoutConfirm(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl animate-in zoom-in-95 duration-300"
+          >
+            <div className="flex items-start justify-between">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-red-600">
+                <AlertTriangle size={26} />
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowLogoutConfirm(false)}
+                className="rounded-full p-1.5 text-gray-400 transition hover:bg-gray-100 hover:text-gray-600"
+                aria-label="بستن"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <h3 className="mt-4 text-lg font-bold text-gray-900">
+              خروج از حساب کاربری
+            </h3>
+            <p className="mt-2 text-sm leading-6 text-gray-500">
+              آیا مطمئن هستید که می‌خواهید از حساب کاربری خود خارج شوید؟ برای
+              دسترسی مجدد باید دوباره وارد شوید.
+            </p>
+
+            <div className="mt-6 flex gap-3">
+              <button
+                onClick={() => setShowLogoutConfirm(false)}
+                className="flex-1 rounded-xl border border-gray-200 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-50"
+              >
+                انصراف
+              </button>
+              <button
+                onClick={() => {
+                  setShowLogoutConfirm(false);
+                  handleLogout();
+                }}
+                className="flex-1 rounded-xl bg-red-600 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700"
+              >
+                بله، خارج شو
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       {notification && (
         <div className="fixed left-5 top-24 z-[100] flex items-center gap-3 rounded-2xl border border-green-200 bg-white px-5 py-4 shadow-2xl shadow-green-100/50 animate-in slide-in-from-left-5 fade-in duration-300">
           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-green-100 text-green-600">
@@ -207,7 +261,7 @@ export default function ProfilePage() {
             )}
 
             <button
-              onClick={handleLogout}
+              onClick={() => setShowLogoutConfirm(true)}
               className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-medium text-red-600 transition hover:bg-red-50"
             >
               <LogOut size={17} />
