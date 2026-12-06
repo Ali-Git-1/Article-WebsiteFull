@@ -1,12 +1,52 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { BookOpen, User, Mail, Lock, Eye, EyeOff, Check } from "lucide-react";
 
 const RegisterPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState(false);
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setError("");
+    setSuccess(false);
+
+    const formData = new FormData(event.currentTarget);
+
+    const name = String(formData.get("name") || "").trim();
+    const email = String(formData.get("email") || "")
+      .trim()
+      .toLowerCase();
+    const password = String(formData.get("password") || "");
+    const confirmPassword = String(formData.get("confirmPassword") || "");
+
+    if (password !== confirmPassword) {
+      setError("رمز عبور و تکرار آن یکسان نیستند.");
+      return;
+    }
+
+    const existingUser = localStorage.getItem("article-website-user");
+
+    if (existingUser) {
+      const user = JSON.parse(existingUser);
+
+      if (user.email === email) {
+        setError("این ایمیل قبلاً ثبت‌نام کرده است.");
+        return;
+      }
+    }
+
+    const newUser = { name, email, password };
+
+    localStorage.setItem("article-website-user", JSON.stringify(newUser));
+
+    setSuccess(true);
+    event.currentTarget.reset();
+  };
 
   return (
     <main className="flex min-h-[75vh] items-center justify-center px-5 py-16">
@@ -25,7 +65,7 @@ const RegisterPage = () => {
           </p>
         </div>
 
-        <form className="space-y-5">
+        <form className="space-y-5" onSubmit={handleSubmit}>
           <div>
             <label
               htmlFor="name"
@@ -39,9 +79,9 @@ const RegisterPage = () => {
                 className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400"
                 size={18}
               />
-
               <input
                 id="name"
+                name="name"
                 type="text"
                 placeholder="نام کامل خود را وارد کنید"
                 required
@@ -63,9 +103,9 @@ const RegisterPage = () => {
                 className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400"
                 size={18}
               />
-
               <input
                 id="email"
+                name="email"
                 type="email"
                 placeholder="example@email.com"
                 required
@@ -87,9 +127,9 @@ const RegisterPage = () => {
                 className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400"
                 size={18}
               />
-
               <input
                 id="password"
+                name="password"
                 type={showPassword ? "text" : "password"}
                 placeholder="حداقل ۸ کاراکتر"
                 minLength={8}
@@ -123,9 +163,9 @@ const RegisterPage = () => {
                 className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400"
                 size={18}
               />
-
               <input
                 id="confirmPassword"
+                name="confirmPassword"
                 type={showConfirmPassword ? "text" : "password"}
                 placeholder="رمز عبور را دوباره وارد کنید"
                 minLength={8}
@@ -148,6 +188,7 @@ const RegisterPage = () => {
 
           <label className="flex cursor-pointer items-start gap-3 text-sm leading-7 text-gray-600">
             <input
+              name="terms"
               type="checkbox"
               required
               className="mt-2 h-4 w-4 accent-blue-600"
@@ -163,6 +204,21 @@ const RegisterPage = () => {
               وب‌سایت موافقم.
             </span>
           </label>
+
+          {error && (
+            <p className="rounded-xl bg-red-50 p-3 text-center text-sm text-red-600">
+              {error}
+            </p>
+          )}
+
+          {success && (
+            <div className="rounded-xl bg-green-50 p-3 text-center text-sm text-green-700">
+              حساب آزمایشی شما با موفقیت ایجاد شد.
+              <Link href="/login" className="mr-2 font-bold underline">
+                ورود به حساب
+              </Link>
+            </div>
+          )}
 
           <button
             type="submit"

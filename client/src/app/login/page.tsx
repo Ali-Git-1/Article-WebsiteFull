@@ -2,10 +2,40 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { BookOpen, Mail, Lock, Eye, EyeOff } from "lucide-react";
 
 const LoginPage = () => {
+  const router = useRouter();
+
   const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setError("");
+
+    const formData = new FormData(e.currentTarget);
+
+    const email = String(formData.get("email")).trim();
+    const password = String(formData.get("password"));
+
+    const savedUser = localStorage.getItem("article-website-user");
+
+    if (!savedUser) {
+      setError("ابتدا باید در وب‌سایت ثبت‌نام کنید.");
+      return;
+    }
+
+    const user = JSON.parse(savedUser);
+
+    if (user.email !== email || user.password !== password) {
+      setError("ایمیل یا رمز عبور اشتباه است.");
+      return;
+    }
+
+    router.push("/profile");
+  };
 
   return (
     <main className="flex min-h-[75vh] items-center justify-center px-5 py-16">
@@ -24,7 +54,7 @@ const LoginPage = () => {
           </p>
         </div>
 
-        <form className="space-y-5">
+        <form onSubmit={handleSubmit} className="space-y-5">
           <div>
             <label
               htmlFor="email"
@@ -41,6 +71,7 @@ const LoginPage = () => {
 
               <input
                 id="email"
+                name="email"
                 type="email"
                 placeholder="example@email.com"
                 required
@@ -65,6 +96,7 @@ const LoginPage = () => {
 
               <input
                 id="password"
+                name="password"
                 type={showPassword ? "text" : "password"}
                 placeholder="رمز عبور خود را وارد کنید"
                 required
@@ -92,6 +124,12 @@ const LoginPage = () => {
               رمز عبور را فراموش کرده‌اید؟
             </Link>
           </div>
+
+          {error && (
+            <p className="rounded-xl bg-red-50 p-3 text-center text-sm text-red-600">
+              {error}
+            </p>
+          )}
 
           <button
             type="submit"
