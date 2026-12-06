@@ -14,6 +14,7 @@ import {
   LogOut,
   Edit3,
   Camera,
+  CheckCircle,
 } from "lucide-react";
 
 const savedArticles = [
@@ -36,6 +37,17 @@ export default function ProfilePage() {
   const [email, setEmail] = useState("");
   const [isEditing, setIsEditing] = useState(false);
   const router = useRouter();
+  const [notification, setNotification] = useState("");
+
+  useEffect(() => {
+    if (!notification) return;
+
+    const timer = setTimeout(() => {
+      setNotification("");
+    }, 3000);
+
+    return () => clearTimeout(timer);
+  }, [notification]);
 
   useEffect(() => {
     const savedUser = localStorage.getItem("article-website-user");
@@ -48,6 +60,10 @@ export default function ProfilePage() {
     const user = JSON.parse(savedUser);
     setName(user.name || "");
     setEmail(user.email || "");
+    if (sessionStorage.getItem("article-website-login-success")) {
+      setNotification("با موفقیت وارد حساب کاربری شدید.");
+      sessionStorage.removeItem("article-website-login-success");
+    }
   }, [router]);
 
   const handleLogout = () => {
@@ -58,6 +74,18 @@ export default function ProfilePage() {
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-12">
+      {notification && (
+        <div className="fixed left-5 top-24 z-[100] flex items-center gap-3 rounded-2xl border border-green-200 bg-white px-5 py-4 shadow-2xl shadow-green-100/50 animate-in slide-in-from-left-5 fade-in duration-300">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-green-100 text-green-600">
+            <CheckCircle size={22} />
+          </div>
+
+          <div>
+            <p className="font-bold text-gray-900">عملیات موفق!</p>
+            <p className="mt-1 text-sm text-gray-500">{notification}</p>
+          </div>
+        </div>
+      )}
       <div className="mb-10">
         <h1 className="text-3xl font-bold text-gray-900">پروفایل کاربری</h1>
         <p className="mt-2 text-gray-500">
@@ -153,13 +181,20 @@ export default function ProfilePage() {
                       };
 
                       localStorage.setItem(
+                        "article-website-account",
+                        JSON.stringify(updatedUser),
+                      );
+
+                      localStorage.setItem(
                         "article-website-user",
                         JSON.stringify(updatedUser),
                       );
 
                       setName(updatedUser.name);
                       setEmail(updatedUser.email);
+
                       window.dispatchEvent(new Event("auth-change"));
+                      setNotification("تغییرات پروفایل با موفقیت ذخیره شد.");
                     }
 
                     setIsEditing(false);

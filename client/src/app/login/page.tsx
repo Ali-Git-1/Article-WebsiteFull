@@ -36,6 +36,7 @@ const LoginPage = () => {
 
     localStorage.setItem("article-website-user", JSON.stringify(user));
     window.dispatchEvent(new Event("auth-change"));
+    sessionStorage.setItem("article-website-login-success", "1");
     router.push("/profile");
   };
 
