@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { articles } from "@/features/articles/data/articles";
 import { Clock3 } from "lucide-react";
+import ArticleActions from "@/features/articles/components/ArticleActions";
 
 export function generateStaticParams() {
   return articles.map((article) => ({
@@ -46,6 +47,10 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
         </span>
 
         <span>{article.createdAt}</span>
+      </div>
+
+      <div className="mb-8">
+        <ArticleActions articleId={article.id} />
       </div>
 
       <div className="prose prose-lg max-w-none text-gray-700">
