@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft, Clock3, CalendarDays } from "lucide-react";
+import ArticleActions from "./ArticleActions";
 import type { Article } from "@/types/article";
 
 interface ArticleCardProps {
@@ -42,6 +43,10 @@ const ArticleCard = ({ article }: ArticleCardProps) => {
         <p className="mb-6 line-clamp-2 text-sm leading-7 text-gray-500">
           {article.description}
         </p>
+
+        <div className="mb-5">
+          <ArticleActions articleId={article.id} />
+        </div>
 
         <Link
           href={`/articles/${article.id}`}
