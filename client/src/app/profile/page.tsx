@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { articles } from "@/features/articles/data/articles";
 import {
   User,
   Mail,
@@ -19,21 +20,6 @@ import {
   X,
 } from "lucide-react";
 
-const savedArticles = [
-  {
-    id: "1",
-    title: "آشنایی با React و نحوه کار آن",
-    category: "برنامه‌نویسی",
-    readTime: 8,
-  },
-  {
-    id: "2",
-    title: "چرا TypeScript برای پروژه‌های بزرگ اهمیت دارد؟",
-    category: "تکنولوژی",
-    readTime: 6,
-  },
-];
-
 export default function ProfilePage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -41,6 +27,8 @@ export default function ProfilePage() {
   const router = useRouter();
   const [notification, setNotification] = useState("");
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [savedArticles, setSavedArticles] = useState<typeof articles>([]);
+  const [readCount, setReadCount] = useState(0);
 
   useEffect(() => {
     if (!notification) return;
@@ -68,6 +56,32 @@ export default function ProfilePage() {
       sessionStorage.removeItem("article-website-login-success");
     }
   }, [router]);
+
+  useEffect(() => {
+    const updateActivity = () => {
+      const savedIds: string[] = JSON.parse(
+        localStorage.getItem("article-website-saved-articles") || "[]",
+      );
+
+      const readIds: string[] = JSON.parse(
+        localStorage.getItem("article-website-read-articles") || "[]",
+      );
+
+      setSavedArticles(
+        articles.filter((article) => savedIds.includes(article.id)),
+      );
+
+      setReadCount(readIds.length);
+    };
+
+    updateActivity();
+
+    window.addEventListener("article-activity-change", updateActivity);
+
+    return () => {
+      window.removeEventListener("article-activity-change", updateActivity);
+    };
+  }, []);
 
   const handleLogout = () => {
     localStorage.removeItem("article-website-user");
@@ -276,19 +290,25 @@ export default function ProfilePage() {
             <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
               <FileText className="mb-4 text-blue-600" size={25} />
               <p className="text-sm text-gray-500">مقالات منتشرشده</p>
-              <p className="mt-2 text-2xl font-bold text-gray-900">۱۲</p>
+              <p className="mt-2 text-2xl font-bold text-gray-900">
+                {articles.length}
+              </p>
             </div>
 
             <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
               <Bookmark className="mb-4 text-purple-600" size={25} />
               <p className="text-sm text-gray-500">مقالات ذخیره‌شده</p>
-              <p className="mt-2 text-2xl font-bold text-gray-900">۸</p>
+              <p className="mt-2 text-2xl font-bold text-gray-900">
+                {savedArticles.length}
+              </p>
             </div>
 
             <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
               <BookOpen className="mb-4 text-green-600" size={25} />
               <p className="text-sm text-gray-500">مطالعه‌شده</p>
-              <p className="mt-2 text-2xl font-bold text-gray-900">۲۴</p>
+              <p className="mt-2 text-2xl font-bold text-gray-900">
+                {readCount}
+              </p>
             </div>
           </div>
 
@@ -307,33 +327,77 @@ export default function ProfilePage() {
             </div>
 
             <div className="space-y-4">
-              {savedArticles.map((article) => (
-                <div
-                  key={article.id}
-                  className="flex flex-col justify-between gap-4 rounded-xl border border-gray-100 p-4 transition hover:border-blue-200 sm:flex-row sm:items-center"
-                >
-                  <div>
-                    <span className="text-xs font-medium text-blue-600">
-                      {article.category}
-                    </span>
+              {savedArticles.length > 0 ? (
+                savedArticles.map((article) => (
+                  <div
+                    key={article.id}
+                    className="flex flex-col justify-between gap-4 rounded-xl border border-gray-100 p-4 transition hover:border-blue-200 sm:flex-row sm:items-center"
+                  >
+                    <div>
+                      <span className="text-xs font-medium text-blue-600">
+                        {article.category}
+                      </span>
 
-                    <h3 className="mt-2 font-semibold text-gray-900">
-                      {article.title}
-                    </h3>
+                      <h3 className="mt-2 font-semibold text-gray-900">
+                        {article.title}
+                      </h3>
 
-                    <p className="mt-2 text-xs text-gray-500">
-                      زمان مطالعه: {article.readTime} دقیقه
-                    </p>
+                      <p className="mt-2 text-xs text-gray-500">
+                        زمان مطالعه: {article.readTime} دقیقه
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      <Link
+                        href={`/articles/${article.id}`}
+                        className="rounded-lg bg-blue-50 px-4 py-2 text-center text-sm font-medium text-blue-600 transition hover:bg-blue-600 hover:text-white"
+                      >
+                        مطالعه مقاله
+                      </Link>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const updatedIds = savedArticles
+                            .filter((item) => item.id !== article.id)
+                            .map((item) => item.id);
+
+                          localStorage.setItem(
+                            "article-website-saved-articles",
+                            JSON.stringify(updatedIds),
+                          );
+
+                          window.dispatchEvent(
+                            new Event("article-activity-change"),
+                          );
+                        }}
+                        className="rounded-lg bg-red-50 px-4 py-2 text-sm font-medium text-red-600 transition hover:bg-red-600 hover:text-white"
+                      >
+                        حذف
+                      </button>
+                    </div>
                   </div>
+                ))
+              ) : (
+                <div className="rounded-xl border border-dashed border-gray-300 py-10 text-center">
+                  <Bookmark size={35} className="mx-auto text-gray-300" />
+
+                  <p className="mt-3 font-semibold text-gray-700">
+                    هنوز مقاله‌ای ذخیره نکرده‌اید
+                  </p>
+
+                  <p className="mt-2 text-sm text-gray-500">
+                    مقالات موردعلاقه‌تان را ذخیره کنید تا اینجا نمایش داده شوند.
+                  </p>
 
                   <Link
-                    href={`/articles/${article.id}`}
-                    className="shrink-0 rounded-lg bg-blue-50 px-4 py-2 text-center text-sm font-medium text-blue-600 transition hover:bg-blue-600 hover:text-white"
+                    href="/articles"
+                    className="mt-5 inline-flex rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
                   >
-                    مطالعه مقاله
+                    مشاهده مقالات
                   </Link>
                 </div>
-              ))}
+              )}
             </div>
 
             <Link
