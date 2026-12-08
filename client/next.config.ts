@@ -4,6 +4,7 @@ const nextConfig: NextConfig = {
   output: "export",
   basePath: "/Article-WebsiteFull",
   assetPrefix: "/Article-WebsiteFull",
+  trailingSlash: true,
   images: {
     unoptimized: true,
   },
