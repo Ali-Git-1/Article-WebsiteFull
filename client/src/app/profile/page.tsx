@@ -8,7 +8,6 @@ import {
   User,
   Mail,
   CalendarDays,
-  BookOpen,
   Bookmark,
   FileText,
   Settings,
@@ -28,7 +27,6 @@ export default function ProfilePage() {
   const [notification, setNotification] = useState("");
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [savedArticles, setSavedArticles] = useState<typeof articles>([]);
-  const [readCount, setReadCount] = useState(0);
 
   useEffect(() => {
     if (!notification) return;
@@ -63,15 +61,9 @@ export default function ProfilePage() {
         localStorage.getItem("article-website-saved-articles") || "[]",
       );
 
-      const readIds: string[] = JSON.parse(
-        localStorage.getItem("article-website-read-articles") || "[]",
-      );
-
       setSavedArticles(
         articles.filter((article) => savedIds.includes(article.id)),
       );
-
-      setReadCount(readIds.length);
     };
 
     updateActivity();
@@ -300,14 +292,6 @@ export default function ProfilePage() {
               <p className="text-sm text-gray-500">مقالات ذخیره‌شده</p>
               <p className="mt-2 text-2xl font-bold text-gray-900">
                 {savedArticles.length}
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-              <BookOpen className="mb-4 text-green-600" size={25} />
-              <p className="text-sm text-gray-500">مطالعه‌شده</p>
-              <p className="mt-2 text-2xl font-bold text-gray-900">
-                {readCount}
               </p>
             </div>
           </div>
