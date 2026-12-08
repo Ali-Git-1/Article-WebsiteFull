@@ -289,11 +289,31 @@ const Header = () => {
             دسته‌بندی‌ها
             <ChevronDown
               size={17}
-              className={`transition-transform ${
+              className={`transition-transform duration-200 ${
                 isMobileCategoriesOpen ? "rotate-180" : ""
               }`}
             />
           </button>
+
+          {isMobileCategoriesOpen && (
+            <div className="grid grid-cols-2 gap-1 rounded-xl bg-gray-50 p-2">
+              {categories.map((category) => {
+                const Icon = categoryIcons[category] || Code2;
+
+                return (
+                  <Link
+                    key={category}
+                    href={`/categories/${encodeURIComponent(category)}`}
+                    onClick={closeMenus}
+                    className="flex items-center gap-2 rounded-lg px-3 py-3 text-xs text-gray-700 transition hover:bg-blue-50 hover:text-blue-600"
+                  >
+                    <Icon size={16} />
+                    {category}
+                  </Link>
+                );
+              })}
+            </div>
+          )}
 
           {isMobileCategoriesOpen && (
             <div className="grid grid-cols-2 gap-1 rounded-xl bg-gray-50 p-2">
