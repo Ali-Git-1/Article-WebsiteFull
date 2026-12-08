@@ -21,6 +21,17 @@ import {
 
 import { articles } from "@/features/articles/data/articles";
 
+const categorySlugs: Record<string, string> = {
+  فرانت‌اند: "frontend",
+  بک‌اند: "backend",
+  "پایگاه داده": "database",
+  برنامه‌نویسی: "programming",
+  "طراحی وب": "web-design",
+  امنیت: "security",
+  "ابزارهای توسعه": "developer-tools",
+  "توسعه وب": "web-development",
+};
+
 const categoryIcons: Record<string, React.ElementType> = {
   فرانت‌اند: Monitor,
   بک‌اند: Server,
@@ -156,7 +167,7 @@ const Header = () => {
                       return (
                         <Link
                           key={category}
-                          href={`/categories/${encodeURIComponent(category)}`}
+                          href={`/categories/${categorySlugs[category]}`}
                           onClick={closeMenus}
                           className="flex items-center gap-2 rounded-xl px-3 py-3 text-sm text-gray-700 transition hover:bg-blue-50 hover:text-blue-600"
                         >
@@ -303,7 +314,7 @@ const Header = () => {
                 return (
                   <Link
                     key={category}
-                    href={`/categories/${encodeURIComponent(category)}`}
+                    href={`/categories/${categorySlugs[category]}`}
                     onClick={closeMenus}
                     className="flex items-center gap-2 rounded-lg px-3 py-3 text-xs text-gray-700 transition hover:bg-blue-50 hover:text-blue-600"
                   >

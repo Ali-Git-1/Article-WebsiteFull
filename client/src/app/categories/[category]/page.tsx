@@ -10,17 +10,30 @@ interface CategoryPageProps {
   }>;
 }
 
-export function generateStaticParams() {
-  const categories = [...new Set(articles.map((article) => article.category))];
+const categoryMap: Record<string, string> = {
+  frontend: "فرانت‌اند",
+  backend: "بک‌اند",
+  database: "پایگاه داده",
+  programming: "برنامه‌نویسی",
+  "web-design": "طراحی وب",
+  security: "امنیت",
+  "developer-tools": "ابزارهای توسعه",
+  "web-development": "توسعه وب",
+};
 
-  return categories.map((category) => ({
-    category: encodeURIComponent(category),
+export function generateStaticParams() {
+  return Object.keys(categoryMap).map((category) => ({
+    category,
   }));
 }
 
 const CategoryPage = async ({ params }: CategoryPageProps) => {
   const { category } = await params;
-  const decodedCategory = decodeURIComponent(category);
+  const decodedCategory = categoryMap[category];
+
+  if (!decodedCategory) {
+    notFound();
+  }
 
   const categoryArticles = articles.filter(
     (article) => article.category === decodedCategory,
