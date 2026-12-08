@@ -3,13 +3,42 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Search, Menu, BookOpen, X } from "lucide-react";
+import {
+  Search,
+  Menu,
+  BookOpen,
+  X,
+  ChevronDown,
+  Monitor,
+  Server,
+  Database,
+  Code2,
+  Palette,
+  ShieldCheck,
+  Wrench,
+  Globe,
+} from "lucide-react";
+
 import { articles } from "@/features/articles/data/articles";
+
+const categoryIcons: Record<string, React.ElementType> = {
+  فرانت‌اند: Monitor,
+  بک‌اند: Server,
+  "پایگاه داده": Database,
+  برنامه‌نویسی: Code2,
+  "طراحی وب": Palette,
+  امنیت: ShieldCheck,
+  "ابزارهای توسعه": Wrench,
+  "توسعه وب": Globe,
+};
 
 const Header = () => {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isCategoriesOpen, setIsCategoriesOpen] = useState(false);
+  const [isMobileCategoriesOpen, setIsMobileCategoriesOpen] = useState(false);
+
   const pathname = usePathname();
 
   const [currentUser, setCurrentUser] = useState<{
@@ -38,6 +67,11 @@ const Header = () => {
     };
   }, [pathname]);
 
+  const categories = useMemo(
+    () => [...new Set(articles.map((article) => article.category))],
+    [],
+  );
+
   const searchResults = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
 
@@ -56,16 +90,23 @@ const Header = () => {
     setSearchQuery("");
   };
 
+  const closeMenus = () => {
+    setIsMenuOpen(false);
+    setIsCategoriesOpen(false);
+    setIsMobileCategoriesOpen(false);
+  };
+
   return (
     <header className="sticky top-0 z-50 border-b border-gray-200 bg-white/90 backdrop-blur-md">
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5">
-        <Link href="/" className="flex items-center gap-2">
+        <Link href="/" onClick={closeMenus} className="flex items-center gap-2">
           <BookOpen className="h-7 w-7 text-blue-600" />
           <span className="text-xl font-bold text-gray-900">
             Article<span className="text-blue-600">Website</span>
           </span>
         </Link>
 
+        {/* Desktop Navigation */}
         <nav className="hidden items-center gap-8 md:flex">
           <Link
             href="/"
@@ -73,18 +114,71 @@ const Header = () => {
           >
             خانه
           </Link>
+
           <Link
             href="/articles"
             className="text-sm font-medium text-gray-700 hover:text-blue-600"
           >
             مقالات
           </Link>
-          <Link
-            href="/articles"
-            className="text-sm font-medium text-gray-700 hover:text-blue-600"
+
+          <div
+            className="relative"
+            onMouseEnter={() => setIsCategoriesOpen(true)}
+            onMouseLeave={() => setIsCategoriesOpen(false)}
           >
-            دسته‌بندی‌ها
-          </Link>
+            <button
+              type="button"
+              onClick={() => setIsCategoriesOpen(!isCategoriesOpen)}
+              aria-expanded={isCategoriesOpen}
+              className="flex items-center gap-2 text-sm font-medium text-gray-700 transition hover:text-blue-600"
+            >
+              دسته‌بندی‌ها
+              <ChevronDown
+                size={16}
+                className={`transition-transform duration-200 ${
+                  isCategoriesOpen ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+
+            {isCategoriesOpen && (
+              <div className="absolute right-0 top-full z-50 w-72 pt-5">
+                <div className="rounded-2xl border border-gray-100 bg-white p-3 shadow-xl">
+                  <p className="mb-2 px-3 py-2 text-xs font-bold text-gray-400">
+                    موضوع مورد علاقه‌ات رو انتخاب کن
+                  </p>
+
+                  <div className="grid grid-cols-2 gap-1">
+                    {categories.map((category) => {
+                      const Icon = categoryIcons[category] || Code2;
+
+                      return (
+                        <Link
+                          key={category}
+                          href={`/categories/${encodeURIComponent(category)}`}
+                          onClick={closeMenus}
+                          className="flex items-center gap-2 rounded-xl px-3 py-3 text-sm text-gray-700 transition hover:bg-blue-50 hover:text-blue-600"
+                        >
+                          <Icon size={17} />
+                          <span>{category}</span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+
+                  <Link
+                    href="/articles"
+                    onClick={closeMenus}
+                    className="mt-2 flex items-center justify-center rounded-xl bg-blue-50 px-3 py-3 text-sm font-semibold text-blue-600 transition hover:bg-blue-100"
+                  >
+                    مشاهده همه مقالات
+                  </Link>
+                </div>
+              </div>
+            )}
+          </div>
+
           <Link
             href="/about"
             className="text-sm font-medium text-gray-700 hover:text-blue-600"
@@ -102,8 +196,9 @@ const Header = () => {
           >
             {isSearchOpen ? <X size={21} /> : <Search size={21} />}
           </button>
+
           <Link
-            onClick={() => setIsMenuOpen(false)}
+            onClick={closeMenus}
             href={currentUser ? "/profile" : "/login"}
             className="block rounded-lg px-3 py-3 text-sm font-medium text-blue-600 hover:bg-blue-50"
           >
@@ -116,11 +211,12 @@ const Header = () => {
             onClick={() => setIsMenuOpen(!isMenuOpen)}
             className="rounded-lg p-2 text-gray-700 md:hidden"
           >
-            <Menu size={23} />
+            {isMenuOpen ? <X size={23} /> : <Menu size={23} />}
           </button>
         </div>
       </div>
 
+      {/* Search */}
       {isSearchOpen && (
         <div className="border-t border-gray-100 bg-white px-5 py-5">
           <div className="relative mx-auto max-w-3xl">
@@ -165,41 +261,66 @@ const Header = () => {
         </div>
       )}
 
+      {/* Mobile Navigation */}
       {isMenuOpen && (
         <nav className="space-y-1 border-t border-gray-100 bg-white px-5 py-4 md:hidden">
           <Link
-            onClick={() => setIsMenuOpen(false)}
+            onClick={closeMenus}
             href="/"
             className="block rounded-lg px-3 py-3 text-sm text-gray-700 hover:bg-gray-50"
           >
             خانه
           </Link>
+
           <Link
-            onClick={() => setIsMenuOpen(false)}
+            onClick={closeMenus}
             href="/articles"
             className="block rounded-lg px-3 py-3 text-sm text-gray-700 hover:bg-gray-50"
           >
             مقالات
           </Link>
-          <Link
-            onClick={() => setIsMenuOpen(false)}
-            href="/articles"
-            className="block rounded-lg px-3 py-3 text-sm text-gray-700 hover:bg-gray-50"
+
+          <button
+            type="button"
+            onClick={() => setIsMobileCategoriesOpen(!isMobileCategoriesOpen)}
+            aria-expanded={isMobileCategoriesOpen}
+            className="flex w-full items-center justify-between rounded-lg px-3 py-3 text-sm text-gray-700 hover:bg-gray-50"
           >
             دسته‌بندی‌ها
-          </Link>
+            <ChevronDown
+              size={17}
+              className={`transition-transform ${
+                isMobileCategoriesOpen ? "rotate-180" : ""
+              }`}
+            />
+          </button>
+
+          {isMobileCategoriesOpen && (
+            <div className="grid grid-cols-2 gap-1 rounded-xl bg-gray-50 p-2">
+              {categories.map((category) => {
+                const Icon = categoryIcons[category] || Code2;
+
+                return (
+                  <Link
+                    key={category}
+                    href={`/categories/${encodeURIComponent(category)}`}
+                    onClick={closeMenus}
+                    className="flex items-center gap-2 rounded-lg px-3 py-3 text-xs text-gray-700 transition hover:bg-blue-50 hover:text-blue-600"
+                  >
+                    <Icon size={16} />
+                    {category}
+                  </Link>
+                );
+              })}
+            </div>
+          )}
+
           <Link
-            onClick={() => setIsMenuOpen(false)}
+            onClick={closeMenus}
             href="/about"
             className="block rounded-lg px-3 py-3 text-sm text-gray-700 hover:bg-gray-50"
           >
             درباره ما
-          </Link>
-          <Link
-            href={currentUser ? "/profile" : "/login"}
-            className="hidden rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700 sm:block"
-          >
-            {currentUser ? currentUser.name : "ورود / ثبت‌نام"}
           </Link>
         </nav>
       )}
