@@ -10,7 +10,7 @@ interface ArticleActionsProps {
 
 type Notification = {
   message: string;
-  type: "success" | "remove";
+  type: "success" | "remove" | "warning";
 } | null;
 
 export default function ArticleActions({ articleId }: ArticleActionsProps) {
@@ -51,6 +51,17 @@ export default function ArticleActions({ articleId }: ArticleActionsProps) {
   }, [notification]);
 
   const toggleSave = () => {
+    const loggedInUser = localStorage.getItem("article-website-user");
+
+    if (!loggedInUser) {
+      setNotification({
+        type: "warning",
+        message:
+          "برای ذخیره مقالات ابتدا وارد حساب کاربری شوید یا ثبت‌نام کنید.",
+      });
+      return;
+    }
+
     const savedArticles: string[] = JSON.parse(
       localStorage.getItem("article-website-saved-articles") || "[]",
     );
@@ -84,7 +95,9 @@ export default function ArticleActions({ articleId }: ArticleActionsProps) {
       className={`fixed top-24 left-4 z-[9999] flex max-w-[calc(100vw-40px)] items-center gap-3 rounded-2xl border bg-white px-5 py-4 shadow-2xl animate-in slide-in-from-top-5 fade-in duration-300 ${
         notification.type === "success"
           ? "border-green-200 bg-green-50 shadow-green-100/60"
-          : "border-red-200 bg-red-50 shadow-red-100/60"
+          : notification.type === "warning"
+            ? "border-amber-200 bg-amber-50 shadow-amber-100/60"
+            : "border-red-200 bg-red-50 shadow-red-100/60"
       }`}
     >
       <div
@@ -96,6 +109,8 @@ export default function ArticleActions({ articleId }: ArticleActionsProps) {
       >
         {notification.type === "success" ? (
           <CheckCircle2 size={24} />
+        ) : notification.type === "warning" ? (
+          <Bookmark size={23} />
         ) : (
           <Trash2 size={23} />
         )}
@@ -109,7 +124,9 @@ export default function ArticleActions({ articleId }: ArticleActionsProps) {
         >
           {notification.type === "success"
             ? "ذخیره با موفقیت انجام شد!"
-            : "مقاله حذف شد!"}
+            : notification.type === "warning"
+              ? "ابتدا وارد حساب کاربری شوید!"
+              : "مقاله حذف شد!"}
         </p>
         <p className="mt-1 text-sm text-gray-600">{notification.message}</p>
       </div>
