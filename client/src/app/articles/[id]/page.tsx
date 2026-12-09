@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { articles } from "@/features/articles/data/articles";
 import { Clock3 } from "lucide-react";
 import ArticleActions from "@/features/articles/components/ArticleActions";
+import Image from "next/image";
 
 export function generateStaticParams() {
   return articles.map((article) => ({
@@ -48,6 +49,19 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
 
         <span>{article.createdAt}</span>
       </div>
+
+      {article.image && (
+        <div className="relative mb-10 aspect-video overflow-hidden rounded-2xl">
+          <Image
+            src={article.image}
+            alt={article.title}
+            fill
+            priority
+            sizes="(max-width: 768px) 100vw, 896px"
+            className="object-cover"
+          />
+        </div>
+      )}
 
       <div className="mb-8">
         <ArticleActions articleId={article.id} />

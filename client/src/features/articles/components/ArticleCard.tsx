@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowLeft, Clock3, CalendarDays } from "lucide-react";
 import ArticleActions from "./ArticleActions";
 import type { Article } from "@/types/article";
@@ -10,10 +11,22 @@ interface ArticleCardProps {
 const ArticleCard = ({ article }: ArticleCardProps) => {
   return (
     <article className="group overflow-hidden rounded-2xl border border-gray-200 bg-white transition duration-300 hover:-translate-y-1 hover:shadow-xl">
-      <div className="relative flex h-48 items-center justify-center bg-gradient-to-br from-blue-500 to-indigo-700">
-        <span className="text-6xl font-bold text-white/20">
-          {article.category.charAt(0)}
-        </span>
+      <div className="relative h-48 overflow-hidden bg-gradient-to-br from-blue-500 to-indigo-700">
+        {article.image ? (
+          <Image
+            src={article.image}
+            alt={article.title}
+            fill
+            sizes="(max-width: 768px) 100vw, 33vw"
+            className="object-cover transition duration-500 group-hover:scale-110"
+          />
+        ) : (
+          <div className="flex h-full items-center justify-center">
+            <span className="text-6xl font-bold text-white/20">
+              {article.category.charAt(0)}
+            </span>
+          </div>
+        )}
 
         <Link
           href={`/categories/${encodeURIComponent(article.category)}`}
