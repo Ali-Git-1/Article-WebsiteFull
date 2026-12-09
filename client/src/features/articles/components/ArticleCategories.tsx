@@ -80,7 +80,10 @@ const categories = [
 
 const ArticleCategories = () => {
   return (
-    <section className="mx-auto max-w-7xl px-5 py-20">
+    <section
+      id="categories"
+      className="mx-auto max-w-7xl scroll-mt-24 px-5 py-20"
+    >
       <div className="mb-10">
         <span className="mb-3 block text-sm font-semibold text-blue-600">
           مسیر یادگیری خودت رو پیدا کن

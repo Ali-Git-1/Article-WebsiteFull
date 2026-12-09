@@ -1,7 +1,14 @@
+"use client";
 import Link from "next/link";
 import { ArrowLeft, BookOpen, Sparkles } from "lucide-react";
 
 const HeroSection = () => {
+  const scrollToCategories = () => {
+    document.getElementById("categories")?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  };
   return (
     <section className="relative overflow-hidden bg-slate-950 text-white">
       <div className="absolute -right-32 -top-32 h-96 w-96 rounded-full bg-blue-600/20 blur-3xl" />
@@ -33,12 +40,13 @@ const HeroSection = () => {
               <ArrowLeft size={18} />
             </Link>
 
-            <Link
-              href="/categories"
+            <button
+              type="button"
+              onClick={scrollToCategories}
               className="rounded-xl border border-slate-600 px-6 py-3.5 font-semibold transition hover:bg-white/10"
             >
               دسته‌بندی‌ها
-            </Link>
+            </button>
           </div>
         </div>
 
